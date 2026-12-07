@@ -1,0 +1,16 @@
+# Test & local comparison assets
+*.blend
+*.blend1
+*.fbx
+*.zip
+rosalynx*
+Compare-*
+*Misc
+Misc
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+.DS_Store
+Thumbs.db

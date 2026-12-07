@@ -1,0 +1,16 @@
+schema_version = "1.0.0"
+
+id = "gradient_texture_auto_tool"
+version = "1.5.1"
+name = "Gradient Texture Auto Tool"
+tagline = "Convert high-res textures into compact gradient & solid-color atlases with remapped UVs"
+maintainer = "GradientTextureAutoTool"
+type = "add-on"
+
+blender_version_min = "5.2.0"
+
+license = [
+  "SPDX:MIT",
+]
+
+tags = ["UV", "Material", "Bake", "Game Engine"]

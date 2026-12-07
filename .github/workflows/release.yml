@@ -1,0 +1,31 @@
+name: Release Blender Addon
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package addon zip
+        run: |
+          TAG="${GITHUB_REF_NAME:-dev}"
+          zip -r "gradient_texture_auto_tool-${TAG}.zip" gradient_texture_auto_tool -x "*/__pycache__/*" "*.pyc"
+          cp "gradient_texture_auto_tool-${TAG}.zip" "gradient_texture_auto_tool.zip"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            gradient_texture_auto_tool-${{ github.ref_name }}.zip
+            gradient_texture_auto_tool.zip
+          generate_release_notes: true
