@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Gradient Texture Auto Tool",
     "author": "GradientTextureAutoTool",
-    "version": (1, 5, 1),
+    "version": (1, 6, 0),
     "blender": (5, 2, 0),
     "location": "View3D > Sidebar > Gradient Tex",
     "description": "Convert textured models to compact gradient & solid-color atlases with remapped UVs",
@@ -23,6 +23,7 @@ _CLASSES = (
     operators.GRADTEX_OT_export_atlas,
     operators.GRADTEX_OT_export_poiyomi,
     operators.GRADTEX_OT_remap_texture,
+    operators.GRADTEX_OT_export_remapped,
     panels.GRADTEX_PT_main,
     panels.GRADTEX_PT_atlas,
     panels.GRADTEX_PT_mesh,

@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "gradient_texture_auto_tool"
-version = "1.5.1"
+version = "1.6.0"
 name = "Gradient Texture Auto Tool"
 tagline = "Convert high-res textures into compact gradient & solid-color atlases with remapped UVs"
 maintainer = "GradientTextureAutoTool"

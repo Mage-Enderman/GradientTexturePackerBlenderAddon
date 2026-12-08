@@ -156,7 +156,6 @@ class GRADTEX_PT_poiyomi(bpy.types.Panel):
         layout.prop(props, "enable_poiyomi")
         if props.enable_poiyomi:
             box = layout.box()
-            box.label(text="UV0 = GradientUV | UV1 = Original", icon="UV")
             box.prop(props, "poiyomi_detail")
             if props.poiyomi_detail:
                 box.prop(props, "poiyomi_detail_res")
@@ -189,7 +188,11 @@ class GRADTEX_PT_remap(bpy.types.Panel):
 
         layout.template_ID(props, "remap_source_image", open="image.open")
         layout.prop(props, "remap_colorspace")
-        layout.operator("gradtex.remap_texture", icon="UV_SYNC_SELECT")
+        layout.prop(props, "remap_target_slot")
+        row = layout.row(align=True)
+        row.operator("gradtex.remap_texture", icon="UV_SYNC_SELECT")
+        if props.last_remapped_image_name and bpy.data.images.get(props.last_remapped_image_name):
+            row.operator("gradtex.export_remapped", text="", icon="EXPORT")
 
 
 class GRADTEX_PT_output(bpy.types.Panel):
@@ -207,6 +210,7 @@ class GRADTEX_PT_output(bpy.types.Panel):
         layout.prop(props, "shader_type")
         if props.mode == "AUTO_ATLAS":
             layout.prop(props, "include_roughness_metallic")
+        layout.prop(props, "gradient_uv_first")
         layout.prop(props, "comparison_offset")
 
         layout.separator()

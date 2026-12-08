@@ -407,13 +407,18 @@ class GRADTEX_OT_generate(bpy.types.Operator):
 
                 apply_uvs_and_backup(dst_obj.data, d["orig_uv_name"], face_uvs, proc_idx)
 
+                if props.gradient_uv_first or props.enable_poiyomi:
+                    reorder_uvs_for_poiyomi(dst_obj.data, d["orig_uv_name"])
+
                 detail_img = None
                 detail_mask_img = None
                 detail_uv_name = ""
                 decals = []
                 if props.enable_poiyomi:
-                    reorder_uvs_for_poiyomi(dst_obj.data, d["orig_uv_name"])
-                    orig_uv_final = dst_obj.data.uv_layers[1].name if len(dst_obj.data.uv_layers) > 1 else ""
+                    orig_uv_final = next(
+                        (uv.name for uv in dst_obj.data.uv_layers if uv.name.endswith(" (original)")),
+                        dst_obj.data.uv_layers[1].name if len(dst_obj.data.uv_layers) > 1 else "",
+                    )
                     if props.mode == "AUTO_ATLAS":
                         if props.poiyomi_rgba_mask == "VERTEX":
                             bake_poiyomi_rgba_vertex_colors(dst_obj.data, clustered, proc_idx)
@@ -834,4 +839,77 @@ class GRADTEX_OT_remap_texture(bpy.types.Operator):
             return {"CANCELLED"}
 
         self.report({"INFO"}, f"Remapped '{props.remap_source_image.name}' -> '{out_img.name}' ({target_w}x{target_w}, {props.remap_colorspace})")
+        props.last_remapped_image_name = out_img.name
+
+        # Optionally wire into active material for immediate viewport preview
+        if props.remap_target_slot != "NONE" and obj.material_slots and obj.material_slots[0].material:
+            mat = obj.material_slots[0].material
+            if mat.node_tree is None:
+                mat.use_nodes = True
+            nt = mat.node_tree
+            bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf is not None:
+                tex_node = nt.nodes.get("GradTex_RemappedPreview")
+                if tex_node is None:
+                    tex_node = nt.nodes.new("ShaderNodeTexImage")
+                    tex_node.name = "GradTex_RemappedPreview"
+                    tex_node.location = (-350, -420)
+                tex_node.image = out_img
+                tex_node.interpolation = _resolve_interpolation(props)
+                tex_node.extension = "EXTEND"
+
+                uv_node = nt.nodes.get("GradTex_RemappedUV")
+                if uv_node is None:
+                    uv_node = nt.nodes.new("ShaderNodeUVMap")
+                    uv_node.name = "GradTex_RemappedUV"
+                    uv_node.location = (-580, -420)
+                uv_node.uv_map = "GradientUV"
+                nt.links.new(uv_node.outputs["UV"], tex_node.inputs["Vector"])
+
+                if props.remap_target_slot == "EMISSION":
+                    em_col = bsdf.inputs.get("Emission Color")
+                    em_str = bsdf.inputs.get("Emission Strength")
+                    if em_col is not None:
+                        nt.links.new(tex_node.outputs["Color"], em_col)
+                    if em_str is not None and em_str.default_value == 0.0:
+                        em_str.default_value = 1.0
+                elif props.remap_target_slot == "ROUGHNESS" and "Roughness" in bsdf.inputs:
+                    nt.links.new(tex_node.outputs["Color"], bsdf.inputs["Roughness"])
+                elif props.remap_target_slot == "METALLIC" and "Metallic" in bsdf.inputs:
+                    nt.links.new(tex_node.outputs["Color"], bsdf.inputs["Metallic"])
+                elif props.remap_target_slot == "ALPHA" and "Alpha" in bsdf.inputs:
+                    nt.links.new(tex_node.outputs["Color"], bsdf.inputs["Alpha"])
+
+        return {"FINISHED"}
+
+
+class GRADTEX_OT_export_remapped(bpy.types.Operator):
+    bl_idname = "gradtex.export_remapped"
+    bl_label = "Export Remapped PNG"
+    bl_description = "Save the last remapped texture as an uncompressed PNG"
+    bl_options = {"REGISTER"}
+
+    filepath: bpy.props.StringProperty(subtype="FILE_PATH", default="Remapped.png")
+
+    @classmethod
+    def poll(cls, context):
+        name = context.scene.gradient_tex_props.last_remapped_image_name
+        return bool(name and bpy.data.images.get(name) is not None)
+
+    def invoke(self, context, event):
+        name = context.scene.gradient_tex_props.last_remapped_image_name
+        self.filepath = f"{name}.png"
+        context.window_manager.fileselect_add(self)
+        return {"RUNNING_MODAL"}
+
+    def execute(self, context):
+        name = context.scene.gradient_tex_props.last_remapped_image_name
+        img = bpy.data.images.get(name)
+        if img is None:
+            self.report({"ERROR"}, "Remapped image not found.")
+            return {"CANCELLED"}
+        img.filepath_raw = self.filepath
+        img.file_format = "PNG"
+        img.save()
+        self.report({"INFO"}, f"Saved remapped image to {os.path.abspath(self.filepath)}")
         return {"FINISHED"}

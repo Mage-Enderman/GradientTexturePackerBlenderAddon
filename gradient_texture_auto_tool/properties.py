@@ -172,6 +172,24 @@ class GradientTexProperties(bpy.types.PropertyGroup):
         default="Non-Color",
     )
 
+    remap_target_slot: EnumProperty(
+        name="Preview / Wire To",
+        description="Optionally wire the remapped texture directly into the active material for preview",
+        items=[
+            ("NONE", "Image Only", "Create remapped image datablock without modifying the material"),
+            ("EMISSION", "Emission (Mask/Glow)", "Wire to Principled BSDF Emission Color & Strength"),
+            ("ROUGHNESS", "Roughness", "Wire to Principled BSDF Roughness"),
+            ("METALLIC", "Metallic", "Wire to Principled BSDF Metallic"),
+            ("ALPHA", "Alpha", "Wire to Principled BSDF Alpha"),
+        ],
+        default="NONE",
+    )
+
+    last_remapped_image_name: StringProperty(
+        name="Last Remapped Image",
+        default="",
+    )
+
     resolution_scale: EnumProperty(
         name="Resolution Scale",
         description="Multiply atlas dimensions (and strip/padding) by 1x, 2x, or 4x for mipmap headroom",
@@ -311,6 +329,12 @@ class GradientTexProperties(bpy.types.PropertyGroup):
         default=2.0,
         min=-100.0,
         max=100.0,
+    )
+
+    gradient_uv_first: BoolProperty(
+        name="GradientUV as UV0 (Top)",
+        description="Place GradientUV first (UV0 / default) and keep '(original)' as UV1 for game engines",
+        default=True,
     )
 
     last_stats_summary: StringProperty(
