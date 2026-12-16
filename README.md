@@ -1,6 +1,6 @@
 # Gradient Texture Auto Tool (Blender 5.2.0 LTS+)
 
-A Blender **5.2.0 LTS** addon that automatically converts traditionally textured 3D models into **Gradient & Solid-Color Textured** models with remapped UVs—dramatically reducing texture storage size and VRAM usage for mobile games, VRChat, and stylized 3D pipelines while preserving visual fidelity.
+A Blender **5.2.0 LTS** addon that automatically converts traditionally textured 3D models into **Gradient & Solid Color Textured** models with remapped UVs dramatically reducing texture storage size and VRAM usage for mobile games, VRChat, and stylized 3D pipelines while preserving visual fidelity.
 
 Inspired by Vicente Moscardo Ribes' [*Optimization of 3D Texturing for Mobile Games: Gradient Texturing*](https://itch.io/blog/797457/optimization-of-3d-texturing-for-mobile-games-definition-of-the-gradient-texturing-process-and-analysis-of-its-efficiency-and-performance-in-engine).
 
